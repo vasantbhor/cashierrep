@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Reporting System — Daily Denomination Tracking</title>
+    <link rel="stylesheet" href="css/styles.css?v=6">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ionicons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon"></div>
+            <span class="logo-text">Cash Pro by <span class="author-name">Vasant Bhor</span></span>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item" data-view="dashboard-view">
+                <ion-icon name="grid-outline"></ion-icon>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item active" data-view="opening-cash-view">
+                <ion-icon name="exit-outline"></ion-icon>
+                <span>Opening Cash</span>
+            </li>
+            <li class="nav-item" data-view="payment-view">
+                <ion-icon name="arrow-up-circle-outline"></ion-icon>
+                <span>Payments (Out)</span>
+            </li>
+            <li class="nav-item" data-view="receipt-view">
+                <ion-icon name="arrow-down-circle-outline"></ion-icon>
+                <span>Receipts (In)</span>
+            </li>
+            <li class="nav-item" data-view="daily-report-view">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <span>Daily Report</span>
+            </li>
+            <li class="nav-item" data-view="date-report-view">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Date Report</span>
+            </li>
+            <li class="nav-item" data-view="exchange-view">
+                <ion-icon name="sync-outline"></ion-icon>
+                <span>Exchange</span>
+            </li>
+            <li class="nav-item" id="nav-btn-closing" data-view="closing-cash-view">
+                <ion-icon name="lock-closed-outline"></ion-icon>
+                <span>Closing Cash</span>
+            </li>
+            <li class="nav-item" data-view="all-party-ledger-view">
+                <ion-icon name="people-outline"></ion-icon>
+                <span>All Party Ledger</span>
+            </li>
+            <li class="nav-item" data-view="single-party-ledger-view">
+                <ion-icon name="person-outline"></ion-icon>
+                <span>Single Party Ledger</span>
+            </li>
+            <li class="nav-item" data-view="all-reset-view">
+                <ion-icon name="warning-outline"></ion-icon>
+                <span>All Reset</span>
+            </li>
+            <li class="nav-item" data-view="settings-view">
+                <ion-icon name="settings-outline"></ion-icon>
+                <span>Settings</span>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 id="view-title">Opening Cash</h1>
+                    <p id="view-subtitle">Manage start-of-day balances</p>
+                </div>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <div id="db-status-indicator" style="display: flex; align-items: center;"></div>
+                    <input type="date" id="global-date" class="form-control"
+                        style="padding: 8px 12px; border-radius: 8px; border: none; background: rgba(255,255,255,0.2); color: #fff;">
+                    <select id="theme-select"
+                        style="padding: 8px 12px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: #fff; border: none; border-radius: 8px; cursor: pointer;">
+                        <option value="default">💎 Premium Blue</option>
+                        <option value="light">☀️ Day Light</option>
+                        <option value="emerald">🌿 Emerald Forest</option>
+                        <option value="sunset">🌅 Sunset Glow</option>
+                        <option value="midnight">🌌 Midnight Purple</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="view" style="display: none;">
+            <div class="dashboard-summary-grid">
+                <!-- Opening Card -->
+                <div class="summary-card" onclick="showDenomDetail('opening')" style="cursor:pointer;">
+                    <div class="summary-card-icon" style="background: rgba(99,102,241,0.15);">
+                        <ion-icon name="exit-outline" style="color: var(--primary-light);"></ion-icon>
+                    </div>
+                    <div class="summary-card-body">
+                        <p class="summary-card-label">Opening Cash <span id="dash-opening-date" style="font-size: 0.75rem; color: var(--text-secondary); margin-left: 4px; font-weight: 400;"></span></p>
+                        <h2 class="summary-card-value" id="dash-opening">₹0</h2>
+                    </div>
+                    <div class="summary-card-hint">Tap for denomination detail</div>
+                </div>
+                <!-- Payment Card -->
+                <div class="summary-card" onclick="showDenomDetail('payment')" style="cursor:pointer;">
+                    <div class="summary-card-icon" style="background: rgba(239,68,68,0.12);">
+                        <ion-icon name="arrow-up-circle-outline" style="color: #ef4444;"></ion-icon>
+                    </div>
+                    <div class="summary-card-body">
+                        <p class="summary-card-label">Total Payments (Out)</p>
+                        <h2 class="summary-card-value" id="dash-payment" style="color:#ef4444;">₹0</h2>
+                    </div>
+                    <div class="summary-card-hint">Tap for denomination detail</div>
+                </div>
+                <!-- Receipt Card -->
+                <div class="summary-card" onclick="showDenomDetail('receipt')" style="cursor:pointer;">
+                    <div class="summary-card-icon" style="background: rgba(16,185,129,0.12);">
+                        <ion-icon name="arrow-down-circle-outline" style="color: #10b981;"></ion-icon>
+                    </div>
+                    <div class="summary-card-body">
+                        <p class="summary-card-label">Total Receipts (In)</p>
+                        <h2 class="summary-card-value" id="dash-receipt" style="color:#10b981;">₹0</h2>
+                    </div>
+                    <div class="summary-card-hint">Tap for denomination detail</div>
+                </div>
+                <!-- Balance Card -->
+                <div class="summary-card" onclick="showDenomDetail('closing')" style="cursor:pointer;">
+                    <div class="summary-card-icon" style="background: rgba(251,191,36,0.12);">
+                        <ion-icon name="wallet-outline" style="color: #fbbf24;"></ion-icon>
+                    </div>
+                    <div class="summary-card-body">
+                        <p class="summary-card-label">Cash Balance</p>
+                        <h2 class="summary-card-value" id="dash-balance" style="color:#fbbf24;">₹0</h2>
+                    </div>
+                    <div class="summary-card-hint">Tap for denomination detail</div>
+                </div>
+            </div>
+            <!-- Denomination Detail Panel -->
+            <div id="dash-denom-panel" style="display:none; margin-top: 16px;">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <h3 id="dash-denom-title" style="color: var(--primary-light);">Denomination Detail</h3>
+                        <button class="btn btn-secondary btn-sm"
+                            onclick="document.getElementById('dash-denom-panel').style.display='none'">
+                            <ion-icon name="close-outline"></ion-icon> Close
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table id="dash-denom-table">
+                            <thead>
+                                <tr>
+                                    <th>Notes/Coins</th>
+                                    <th>Quantity</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" style="font-weight:bold;">Total</td>
+                                    <td id="dash-denom-total" style="font-weight:bold; color: var(--accent);"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div id="dash-denom-footer" style="margin-top: 12px; display: none; text-align: center;">
+                        <button class="btn btn-primary btn-sm" onclick="showView('opening-cash-view')" style="padding: 6px 20px;">
+                            <ion-icon name="create-outline"></ion-icon> Edit Opening Balance
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Opening Cash View -->
+        <section id="opening-cash-view" class="view">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px;">
+                    <h3 style="color: var(--primary-light);">Update Opening Denomination (<span id="opening-date-display" style="color: var(--accent); font-weight: 700;"></span>)</h3>
+                    <div class="top-total-indicator text-secondary">Total: <span id="opening-top-total">₹0</span></div>
+                </div>
+                <div id="opening-source-info" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px; padding: 6px 10px; background: rgba(255,255,255,0.03); border-radius: 6px; display: none;">
+                </div>
+                <div class="denomination-grid">
+                    <table class="denom-table" id="opening-denom-table">
+                        <thead>
+                            <tr>
+                                <th>Notes/Coins</th>
+                                <th>Qty</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">Total Opening Cash</td>
+                                <td id="opening-total">₹0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <button class="btn btn-primary" onclick="saveOpeningDenomination()"
+                    style="width: 100%; margin-top: 24px;">
+                    <ion-icon name="save-outline"></ion-icon> Save Opening Balance
+                </button>
+            </div>
+        </section>
+
+        <!-- Payment View -->
+        <section id="payment-view" class="view" style="display: none;">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px;">
+                    <h3 style="color: #ef4444; margin-bottom: 0; border: none; padding-bottom: 0;">
+                        <ion-icon name="remove-circle-outline"></ion-icon> Cash Payment (Out)
+                    </h3>
+                    <div class="top-total-indicator text-secondary">Total: <span id="pay-top-total"
+                            style="color: #ef4444; font-weight: bold;">₹0</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Party Name</label>
+                    <input type="text" id="pay-party-name" placeholder="Enter Party Name" list="party-suggestions"
+                        autocapitalize="words" style="text-transform: capitalize;">
+                </div>
+                <div class="form-group" id="pay-account-group">
+                    <label style="font-size:0.82rem; color:var(--text-secondary);">Account No <span
+                            style="opacity:0.6;font-weight:400;">(optional)</span></label>
+                    <input type="text" id="pay-account-no" placeholder="Enter Account No (optional)"
+                        style="font-size:0.9rem;">
+                </div>
+                <div class="denomination-grid">
+                    <table class="denom-table" id="pay-denom-table">
+                        <thead>
+                            <tr>
+                                <th>Notes/Coins</th>
+                                <th>Qty</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">Total Payment</td>
+                                <td id="pay-total">₹0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <button class="btn btn-primary" onclick="saveCashEntry('payment')"
+                    style="width: 100%; margin-top: 12px; background: #ef4444;">
+                    <ion-icon name="checkmark-circle-outline"></ion-icon> Record Payment
+                </button>
+            </div>
+        </section>
+
+        <!-- Receipt View -->
+        <section id="receipt-view" class="view" style="display: none;">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px;">
+                    <h3 style="color: #10b981; margin-bottom: 0; border: none; padding-bottom: 0;">
+                        <ion-icon name="add-circle-outline"></ion-icon> Cash Receipt (In)
+                    </h3>
+                    <div class="top-total-indicator text-secondary">Total: <span id="rec-top-total"
+                            style="color: #10b981; font-weight: bold;">₹0</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Party Name</label>
+                    <input type="text" id="rec-party-name" placeholder="Enter Party Name" list="party-suggestions"
+                        autocapitalize="words" style="text-transform: capitalize;">
+                </div>
+                <div class="form-group" id="rec-account-group">
+                    <label style="font-size:0.82rem; color:var(--text-secondary);">Account No <span
+                            style="opacity:0.6;font-weight:400;">(optional)</span></label>
+                    <input type="text" id="rec-account-no" placeholder="Enter Account No (optional)"
+                        style="font-size:0.9rem;">
+                </div>
+                <div class="denomination-grid">
+                    <table class="denom-table" id="rec-denom-table">
+                        <thead>
+                            <tr>
+                                <th>Notes/Coins</th>
+                                <th>Given Qty</th>
+                                <th>Return Qty</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3">Total Receipt</td>
+                                <td id="rec-total">₹0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <button class="btn btn-primary" onclick="saveCashEntry('receipt')"
+                    style="width: 100%; margin-top: 12px; background: #10b981;">
+                    <ion-icon name="checkmark-circle-outline"></ion-icon> Record Receipt
+                </button>
+            </div>
+        </section>
+
+        <!-- Closing Cash View -->
+        <section id="closing-cash-view" class="view" style="display: none;">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                    <h3 style="color: var(--accent);">
+                        <ion-icon name="lock-closed-outline"></ion-icon> Calculated Closing Cash
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="top-total-indicator text-secondary">Total: <span id="closing-top-total"
+                                style="color: var(--accent); font-weight: bold;">₹0</span></div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportClosingCashPDF()">
+                            <ion-icon name="download-outline"></ion-icon> Export PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="denomination-grid">
+                    <table class="denom-table" id="closing-denom-table">
+                        <thead>
+                            <tr>
+                                <th>Notes/Coins</th>
+                                <th>Closing Qty</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">Final Closing Cash</td>
+                                <td id="closing-total" style="color: var(--accent); font-weight: bold;">₹0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div
+                    style="margin-top: 10px; padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 0.8rem; color: var(--text-secondary);">
+                    <ion-icon name="information-circle-outline"></ion-icon>
+                    Formula: Opening + Receipts (In) − Payments (Out)
+                </div>
+            </div>
+        </section>
+
+        <!-- Exchange View -->
+        <section id="exchange-view" class="view" style="display: none;">
+            <div class="card" style="max-width: 900px; margin: 0 auto;">
+                <div
+                    style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                    <h2 style="color: var(--accent); margin:0;">Denomination Exchange</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 5px;">Received and Payment
+                        totals must match to save.</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <!-- Received Side -->
+                    <div
+                        style="background: rgba(16, 185, 129, 0.05); padding: 15px; border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.1);">
+                        <h3 style="color: #10b981; margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                            <ion-icon name="download-outline"></ion-icon> Received
+                        </h3>
+                        <div id="exchange-rec-table"></div>
+                        <div
+                            style="margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(16, 185, 129, 0.2); display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 700;">Total Received:</span>
+                            <span id="exchange-rec-total"
+                                style="font-size: 1.2rem; font-weight: 800; color: #10b981;">₹0</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Side -->
+                    <div
+                        style="background: rgba(239, 68, 68, 0.05); padding: 15px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.1);">
+                        <h3 style="color: #ef4444; margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                            <ion-icon name="paper-plane-outline"></ion-icon> Payment
+                        </h3>
+                        <div id="exchange-pay-table"></div>
+                        <div
+                            style="margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(239, 68, 68, 0.2); display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 700;">Total Payment:</span>
+                            <span id="exchange-pay-total"
+                                style="font-size: 1.2rem; font-weight: 800; color: #ef4444;">₹0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="exchange-status-msg"
+                    style="text-align: center; margin-top: 20px; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; display: none;">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 25px;">
+                    <button id="save-exchange-btn" class="btn btn-primary"
+                        style="flex: 2; height: 50px; font-size: 1.1rem;" onclick="saveExchange()" disabled>
+                        <ion-icon name="save-outline"></ion-icon> Save Exchange
+                    </button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="resetExchange()">
+                        <ion-icon name="refresh-outline"></ion-icon> Reset
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Date Report View -->
+        <section id="date-report-view" class="view" style="display: none;">
+            <div class="card" style="max-width: 820px; margin: 0 auto 20px;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <h3 style="color: var(--primary-light); margin:0;">Receipt &amp; Payment Report</h3>
+                        <div
+                            style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 8px;">
+                            <ion-icon name="calendar-outline" style="color: var(--primary-light);"></ion-icon>
+                            <input type="date" id="date-report-picker" class="form-control"
+                                style="width: auto; padding: 4px 6px; font-size: 0.9rem; background: transparent; border: none; color: var(--text-primary);">
+                            <button class="btn btn-primary btn-sm" onclick="renderDateReport()"
+                                style="padding: 4px 12px; font-size: 0.82rem;">
+                                <ion-icon name="search-outline"></ion-icon> Show
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="exportDateReportPDF()">
+                        <ion-icon name="download-outline"></ion-icon> Export PDF
+                    </button>
+                </div>
+
+                <!-- Summary Totals -->
+                <div id="date-report-totals" style="display:none; margin-bottom:16px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div
+                            style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div
+                                    style="font-size:0.78rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
+                                    Total Receipts (In)</div>
+                                <div id="date-report-rec-total"
+                                    style="font-size: 1.4rem; font-weight: 800; color: #10b981;">₹0</div>
+                            </div>
+                            <ion-icon name="arrow-down-circle-outline"
+                                style="font-size:2rem; color: #10b981; opacity:0.5;"></ion-icon>
+                        </div>
+                        <div
+                            style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div
+                                    style="font-size:0.78rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
+                                    Total Payments (Out)</div>
+                                <div id="date-report-pay-total"
+                                    style="font-size: 1.4rem; font-weight: 800; color: #ef4444;">₹0</div>
+                            </div>
+                            <ion-icon name="arrow-up-circle-outline"
+                                style="font-size:2rem; color: #ef4444; opacity:0.5;"></ion-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Receipts Table -->
+                <div id="date-report-rec-section" style="display:none; margin-bottom: 20px;">
+                    <div
+                        style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px 12px; background: rgba(16,185,129,0.08); border-radius: 8px; border-left: 3px solid #10b981;">
+                        <ion-icon name="arrow-down-circle-outline" style="color:#10b981; font-size:1.2rem;"></ion-icon>
+                        <span style="font-weight: 700; color: #10b981;">Cash Receipts (In)</span>
+                    </div>
+                    <div class="table-container">
+                        <table id="date-report-rec-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Party Name</th>
+                                    <th>Acc No</th>
+                                    <th>Denomination Detail</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; border-top: 2px solid rgba(16,185,129,0.4);">
+                                    <td colspan="4" style="text-align: right; color: #10b981;">Sub-Total Receipts:</td>
+                                    <td id="date-report-rec-subtotal" style="color: #10b981;">₹0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payments Table -->
+                <div id="date-report-pay-section" style="display:none; margin-bottom: 20px;">
+                    <div
+                        style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px 12px; background: rgba(239,68,68,0.08); border-radius: 8px; border-left: 3px solid #ef4444;">
+                        <ion-icon name="arrow-up-circle-outline" style="color:#ef4444; font-size:1.2rem;"></ion-icon>
+                        <span style="font-weight: 700; color: #ef4444;">Cash Payments (Out)</span>
+                    </div>
+                    <div class="table-container">
+                        <table id="date-report-pay-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Party Name</th>
+                                    <th>Acc No</th>
+                                    <th>Denomination Detail</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; border-top: 2px solid rgba(239,68,68,0.4);">
+                                    <td colspan="4" style="text-align: right; color: #ef4444;">Sub-Total Payments:</td>
+                                    <td id="date-report-pay-subtotal" style="color: #ef4444;">₹0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div id="date-report-empty"
+                    style="display:none; text-align:center; padding: 40px; color: var(--text-secondary);">
+                    <ion-icon name="calendar-outline" style="font-size: 3rem; opacity:0.3;"></ion-icon>
+                    <p style="margin-top: 10px;">No transactions found for this date.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Report View -->
+        <section id="daily-report-view" class="view" style="display: none;">
+            <div class="card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 style="color: var(--accent); margin: 0;">Daily Cash Summary</h3>
+                        <div
+                            style="display: flex; gap: 4px; align-items: center; background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 6px;">
+                            <input type="date" id="report-date" class="form-control"
+                                style="width: auto; padding: 4px; font-size: 0.85rem; background: transparent; border: none; color: var(--text-primary);">
+                            <button class="btn-icon" onclick="renderDailyReport()" title="Refresh / Search"
+                                style="color: var(--primary-light);">
+                                <ion-icon name="search-outline"></ion-icon>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="downloadCashReportPDF()">
+                        <ion-icon name="download-outline"></ion-icon> Export PDF
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="daily-cash-report-table">
+                        <thead>
+                            <tr>
+                                <th>Denomination</th>
+                                <th>Opening</th>
+                                <th>Out (-)</th>
+                                <th>In (+)</th>
+                                <th>Closing Qty</th>
+                                <th>Amount</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                            <tr style="font-weight: bold; border-top: 2px solid var(--primary);">
+                                <td colspan="5" style="text-align: right;">Final Cash in Hand:</td>
+                                <td id="closing-total-amt">₹0</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Party Ledger View -->
+        <section id="all-party-ledger-view" class="view" style="display: none;">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="color: var(--primary-light);">All Party Transaction Summary</h3>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" data-filter="all"
+                                onclick="setLedgerFilter('all')">All</button>
+                            <button class="filter-tab" data-filter="payment" onclick="setLedgerFilter('payment')"
+                                style="color: #ef4444;">Payment (Out)</button>
+                            <button class="filter-tab" data-filter="receipt" onclick="setLedgerFilter('receipt')"
+                                style="color: #10b981;">Receipt (In)</button>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportAllPartyPDF()" title="Export PDF">
+                            <ion-icon name="document-outline"></ion-icon> PDF
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="exportAllPartyExcel()" title="Export Excel"
+                            style="color: #10b981; border-color: #10b981;">
+                            <ion-icon name="grid-outline"></ion-icon> Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="all-party-ledger-table">
+                        <thead>
+                            <tr>
+                                <th>Party Name</th>
+                                <th>Total Paid (Out)</th>
+                                <th>Total Received (In)</th>
+                                <th>Net Position</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Single Party Ledger View -->
+        <section id="single-party-ledger-view" class="view" style="display: none;">
+            <div class="card" style="margin-bottom: 12px;">
+                <div style="display: flex; gap: 20px; align-items: flex-end;">
+                    <div class="form-group" style="margin-bottom: 0; min-width: 300px;">
+                        <label>Select Party</label>
+                        <input type="text" id="ledger-party-search" placeholder="Search or select party..."
+                            list="party-suggestions" autocapitalize="words" style="text-transform: capitalize;">
+                    </div>
+                    <button class="btn btn-primary" onclick="renderSinglePartyLedger()">View Details</button>
+                </div>
+            </div>
+            <div id="single-party-ledger-container" style="display: none;">
+                <div class="card">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <h3 id="single-party-ledger-title">Party Ledger</h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary btn-sm" onclick="exportSinglePartyPDF()"
+                                title="Export PDF">
+                                <ion-icon name="document-outline"></ion-icon> PDF
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="exportSinglePartyExcel()"
+                                title="Export Excel" style="color: #10b981; border-color: #10b981;">
+                                <ion-icon name="grid-outline"></ion-icon> Excel
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="single-party-ledger-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="settings-view" class="view" style="display: none;">
+            <div class="dashboard-grid">
+
+                <div class="card">
+                    <ion-icon name="cloud-download-outline"
+                        style="font-size: 2rem; color: var(--primary-light);"></ion-icon>
+                    <h3 style="margin-top: 10px;">Export Backup</h3>
+                    <p class="text-secondary" style="margin: 10px 0;">Download manual data snapshot.</p>
+                    <button class="btn btn-primary" id="btn-export">Export JSON</button>
+                </div>
+                <div class="card">
+                    <ion-icon name="cloud-upload-outline" style="font-size: 2rem; color: var(--accent);"></ion-icon>
+                    <h3 style="margin-top: 10px;">Restore Backup</h3>
+                    <p class="text-secondary" style="margin: 10px 0;">Upload your JSON backup.</p>
+                    <input type="file" id="import-file" style="display: none;" accept=".json">
+                    <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">Select
+                        File</button>
+                    <div id="database-setup-area" style="margin-top: 15px;"></div>
+                </div>
+                <div class="card" id="security-card">
+                    <ion-icon name="lock-closed-outline" style="font-size: 2rem; color: #fbbf24;"></ion-icon>
+                    <h3 style="margin-top: 10px;">Security</h3>
+                    <div id="password-setup-area" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Reset View -->
+        <section id="all-reset-view" class="view" style="display: none;">
+            <div class="card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+                <ion-icon name="warning" style="font-size: 4rem; color: #ef4444; margin-bottom: 10px;"></ion-icon>
+                <h2 style="color: #ef4444; margin-bottom: 20px;">Factory Data Reset</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 0.95rem; line-height: 1.5;">
+                    This action will permanently delete all cash records, denominations, and transactions from this device. 
+                    <strong>This action cannot be undone.</strong> Please export a backup first if you need to keep your data.
+                </p>
+                <div style="background: rgba(239, 68, 68, 0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.2); text-align: left;">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label style="color: #ef4444; font-weight: 600;">System Master Password</label>
+                        <input type="password" id="reset-verify-password" class="form-control" placeholder="Enter password to authorize reset" style="border-color: rgba(239, 68, 68, 0.3);">
+                    </div>
+                    <button class="btn btn-primary" onclick="verifyAndResetAll()" style="width: 100%; background: #ef4444; height: 45px; font-weight: 700;">
+                        <ion-icon name="trash"></ion-icon> PERMANENTLY DELETE ALL DATA
+                    </button>
+                    <div id="reset-error-msg" style="color: #ef4444; text-align: center; margin-top: 12px; font-size: 0.85rem; font-weight: 600; display: none;"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <datalist id="party-suggestions"></datalist>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay" style="display: none; z-index: 9999; background: var(--bg-dark);">
+        <div class="modal" style="max-width: 400px; width: 90%;">
+            <div class="modal-header" style="justify-content: center; border: none; margin-bottom: 20px;">
+                <div style="text-align: center;">
+                    <div class="logo-icon" style="margin: 0 auto 15px;"></div>
+                    <h2 style="color: var(--primary-light);">Cash Pro Access</h2>
+                </div>
+            </div>
+            <div style="padding: 10px;">
+                <div class="form-group">
+                    <label>Enter Master Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" onclick="verifyLogin()" style="width: 100%; margin-top: 10px;">Unlock
+                    System</button>
+                <div id="login-error"
+                    style="color: #ef4444; text-align: center; margin-top: 10px; font-size: 0.9rem; display: none;">
+                    Check your password.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="js/calculations.js?v=3"></script>
+    <script src="js/appV2.js"></script>
+</body>
+
+</html>

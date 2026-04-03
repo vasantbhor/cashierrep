@@ -1,0 +1,20 @@
+{
+  "name": "cash-report",
+  "version": "1.0.0",
+  "description": "Cash Reporting System — Daily Denomination Tracking",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make"
+  },
+  "keywords": [],
+  "author": "Vasant Bhor",
+  "license": "MIT",
+  "devDependencies": {
+    "@electron-forge/cli": "^7.3.0",
+    "@electron-forge/maker-squirrel": "^7.3.0",
+    "electron": "^29.0.0"
+  },
+  "dependencies": {}
+}
